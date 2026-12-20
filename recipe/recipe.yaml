@@ -54,7 +54,9 @@ outputs:
       - requirements:
           run:
             - pkgconf
+            # glib's .pc files (in glib, not libglib, on Windows) and
             # zlib.pc, which gio-2.0.pc requires
+            - glib
             - zlib
         script:
           - pkg-config --exact-version ${{ version }} glibmm-${{ abi_version }}
@@ -69,6 +71,7 @@ outputs:
       - requirements:
           run:
             - pkgconf
+            - glib
             - zlib
         script:
           - pkg-config --exact-version ${{ version }} glibmm-${{ abi_version }}
