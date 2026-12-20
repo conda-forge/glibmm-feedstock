@@ -1,0 +1,87 @@
+context:
+  version: "2.90.0"
+  abi_version: "2.68"
+
+recipe:
+  name: glibmm
+  version: ${{ version }}
+
+source:
+  url: https://download.gnome.org/sources/glibmm/${{ (version | split("."))[:2] | join(".") }}/glibmm-${{ version }}.tar.xz
+  sha256: e2efa45643f16b9fea2d6299f2f403d672eaeacddf0ff7f8094e1af9b0f5980b
+
+build:
+  number: 0
+
+outputs:
+  - package:
+      name: glibmm-${{ abi_version }}
+    build:
+      script:
+        file: build
+    requirements:
+      build:
+        - ${{ compiler('cxx') }}
+        - ${{ stdlib('c') }}
+        - meson
+        - ninja
+        - pkgconf
+      host:
+        - sigcpp-3.0
+        - glib >=2.89.4
+        - zlib
+        - liblzma-devel
+      run_exports:
+        - ${{ pin_subpackage("glibmm-" ~ abi_version, lower_bound="x.x.x", upper_bound="x") }}
+      run_constraints:
+        - glibmm ==${{ version }}
+    tests:
+      - package_contents:
+          lib:
+            - if: unix
+              then:
+                - glibmm-${{ abi_version }}
+                - giomm-${{ abi_version }}
+                - glibmm_generate_extra_defs-${{ abi_version }}
+          include:
+            - glibmm-${{ abi_version }}/glibmm.h
+            - giomm-${{ abi_version }}/giomm.h
+          files:
+            - if: win
+              then:
+                - Library/bin/glibmm-vc14*-${{ abi_version }}-1.dll
+                - Library/bin/giomm-vc14*-${{ abi_version }}-1.dll
+      - requirements:
+          run:
+            - pkgconf
+            # zlib.pc, which gio-2.0.pc requires
+            - zlib
+        script:
+          - pkg-config --exact-version ${{ version }} glibmm-${{ abi_version }}
+          - pkg-config --exact-version ${{ version }} giomm-${{ abi_version }}
+
+  - package:
+      name: glibmm
+    requirements:
+      run:
+        - ${{ pin_subpackage("glibmm-" ~ abi_version, exact=True) }}
+    tests:
+      - requirements:
+          run:
+            - pkgconf
+            - zlib
+        script:
+          - pkg-config --exact-version ${{ version }} glibmm-${{ abi_version }}
+
+about:
+  homepage: https://www.gtkmm.org
+  license: LGPL-2.1-or-later
+  license_file: COPYING
+  summary: This is glibmm, a C++ API for parts of glib that are useful for C++.
+
+extra:
+  recipe-maintainers:
+    - scopatz
+    - isuruf
+    - tschoonj
+    - wolfv

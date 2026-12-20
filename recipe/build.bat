@@ -10,6 +10,8 @@ set ^"MESON_OPTIONS=^
   --wrap-mode=nofallback ^
   --buildtype=release ^
   --backend=ninja ^
+  -Dmaintainer-mode=false ^
+  -Dbuild-documentation=false ^
   -Dbuild-examples=false ^
  ^"
 
