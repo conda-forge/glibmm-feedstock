@@ -29,6 +29,7 @@ outputs:
       host:
         - sigcpp-3.0
         - glib >=2.89.4
+        - glib
         - zlib
         - liblzma-devel
       run_exports:
